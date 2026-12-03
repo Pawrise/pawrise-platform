@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pré-prod Pawrise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical map shown to the co-founders
+   IDEA a network map on an ops wall: machines, exposed doors, private wiring
+   PICTURE one SVG of the three VPS, their services, entry points and private network
+   COLOUR ice ground, deep ink, hot pink only for what is exposed to the Internet
+   TYPE Space Grotesk titles + Inter text
+   LAYOUT title and key figures on top, full-width map, then tables in two columns, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f2f8);--panel:light-dark(#ffffff,#0b3343);--line:light-dark(#9cc7d6,#2c5b6c);--band:light-dark(#c3e4ef,#0e3c4e);--muted:light-dark(#3d6270,#9fc2cf);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:600;text-wrap:balance;max-width:20ch}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+.lede{max-width:64ch;color:var(--muted);margin:14px 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig-n{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fig-n b{display:block;font:600 clamp(22px,3vw,30px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fig-n span{font-size:13px;color:var(--muted)}
+.map{margin:28px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.scroll{overflow-x:auto}
+.map svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+svg text{font-family:Inter,sans-serif}
+figcaption{font-size:14px;color:var(--muted);padding:10px 6px 2px}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:16px;white-space:nowrap}
+.sw{width:22px;height:0;border-top:3px solid var(--hot);display:inline-block}
+.sw.d{border-top:2px dashed var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:600;border-bottom:0}
+ul{margin:0;padding-left:20px}
+li{margin:4px 0}
+.hot{color:var(--hot);font-weight:600}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:860px){.head,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted)}.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Pré-prod Pawrise : 3 VPS pour ~22,50 € HT par mois</h1>
+      <p class="lede">Une machine pour l'API et l'authentification, une pour les données et l'IA, une pour le portail vétérinaire. Les services se parlent par un réseau privé ; seuls trois ports sont ouverts sur Internet.</p>
+    </div>
+    <div class="figs">
+      <div class="fig-n"><b>3 VPS</b><span>16 Go de RAM au total</span></div>
+      <div class="fig-n"><b>22,50 €</b><span>HT par mois, IPv4 comprises</span></div>
+      <div class="fig-n"><b>~16 €</b><span>tant que le portail n'existe pas</span></div>
+    </div>
+  </div>
+
+  <figure class="map">
+    <div class="scroll">
+      <svg viewBox="0 0 1000 610" role="img" aria-label="Trois VPS de pré-prod : api et auth, portail, données et IA. Le mobile et le portail entrent en HTTPS, les colliers en MQTT chiffré, et les trois machines sont reliées par un réseau privé.">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+        </defs>
+        <text x="30" y="24" font-size="13" fill="var(--muted)">Internet</text>
+        <g id="clients"></g>
+        <g id="arrows"></g>
+        <g id="boxes"></g>
+        <rect x="30" y="500" width="940" height="40" rx="8" fill="var(--band)" stroke="var(--line)"/>
+        <text x="500" y="525" font-size="14" font-weight="600" text-anchor="middle" fill="currentColor">Réseau privé 10.0.1.0/24 · bases, bus d'événements, appels entre services</text>
+        <g id="links"></g>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="key"><span class="sw"></span>exposé sur Internet</span>
+      <span class="key"><span class="sw d"></span>à créer plus tard</span>
+      Les noms de services sont génériques : les technos de chaque produit peuvent changer sans toucher à ce découpage.
+    </figcaption>
+  </figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid">
+  <div>
+    <h2>Les machines</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>VPS</th><th>Taille</th><th>Services</th><th>HT / mois</th></tr></thead>
+      <tbody id="vps"></tbody>
+    </table></div>
+    <p class="note">Prix Hetzner relevés le 3 décembre 2026, hors TVA, avec 0,50 € d'IPv4 par machine. Les gammes CX étaient affichées indisponibles ce jour-là : à vérifier à la commande. La machine données et IA passe à 16 Go (~17 €) si le bus d'événements grossit.</p>
+  </div>
+  <div>
+    <h2>Les flux</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>De</th><th>Vers</th><th>Par</th></tr></thead>
+      <tbody id="flows"></tbody>
+    </table></div>
+    <p class="note">Les appels de l'API vers l'assistant et vers les données viennent de l'architecture cible : à confirmer avec les équipes.</p>
+  </div>
+  <div>
+    <h2>Ce qui est ouvert</h2>
+    <ul>
+      <li><span class="hot">HTTPS 443</span> (et 80 pour la redirection) sur la machine api-auth et sur le portail.</li>
+      <li><span class="hot">MQTT chiffré 8883</span> sur la machine données et IA, pour les colliers, avec un identifiant par collier.</li>
+      <li>Administration : seulement depuis l'IP de l'admin, ou par la console de l'hébergeur.</li>
+      <li>Bases, bus d'événements et MQTT non chiffré : <b>jamais</b> sur Internet, seulement sur le réseau privé.</li>
+      <li>Un pare-feu de l'hébergeur devant chaque machine, car Docker contourne le pare-feu interne.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Comment c'est construit</h2>
+    <ul>
+      <li><b>Terraform</b> crée les machines, le réseau privé et les pare-feu.</li>
+      <li><b>Ansible</b> installe Docker et pose les secrets sur chaque machine.</li>
+      <li><b>Un docker compose par machine</b> lance ses services, avec les images du registre.</li>
+      <li><b>La CI</b> publie une image puis redéploie la machine concernée.</li>
+      <li>Sauvegardes automatiques sur les deux machines qui gardent des données.</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const boxes=[
+  {x:30,name:'preprod-api-auth',spec:'4 Go · 2 vCPU',svc:['Reverse proxy (HTTPS)','API métier','Authentification','Base relationnelle','Stockage des photos']},
+  {x:350,name:'preprod-edge',spec:'4 Go · 2 vCPU · plus tard',later:true,svc:['Reverse proxy (HTTPS)','Portail vétérinaire']},
+  {x:670,name:'preprod-data-ia',spec:'8 Go · 4 vCPU',svc:['Broker MQTT','Bus d\'événements','Base séries temporelles + vecteurs','Ingestion et anomalies','Assistant IA']}
+];
+const W=300,Y=160,H=300;
+document.getElementById('boxes').innerHTML=boxes.map(b=>`
+  <rect x="${b.x}" y="${Y}" width="${W}" height="${H}" rx="12" fill="var(--panel)" stroke="currentColor" stroke-width="1.5" ${b.later?'stroke-dasharray="6 5"':''}/>
+  <text x="${b.x+20}" y="${Y+30}" font-size="16" font-weight="600" fill="currentColor">${esc(b.name)}</text>
+  <text x="${b.x+20}" y="${Y+50}" font-size="13" fill="var(--muted)">${esc(b.spec)}</text>
+  ${b.svc.map((s,i)=>`<rect x="${b.x+20}" y="${Y+66+i*42}" width="${W-40}" height="32" rx="6" fill="var(--band)"/>
+  <text x="${b.x+34}" y="${Y+87+i*42}" font-size="13" fill="currentColor">${esc(s)}</text>`).join('')}`).join('');
+const clients=[{cx:180,t:'App mobile'},{cx:500,t:'Navigateur des vétos'},{cx:820,t:'Colliers'}];
+document.getElementById('clients').innerHTML=clients.map(c=>`
+  <rect x="${c.cx-90}" y="36" width="180" height="42" rx="21" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="${c.cx}" y="62" font-size="14" font-weight="600" text-anchor="middle" fill="currentColor">${esc(c.t)}</text>`).join('');
+const ports=['HTTPS 443','HTTPS 443','MQTT TLS 8883'];
+document.getElementById('arrows').innerHTML=clients.map((c,i)=>`
+  <line x1="${c.cx}" y1="78" x2="${c.cx}" y2="${Y-2}" stroke="#ff2e7e" stroke-width="3" marker-end="url(#a)"/>
+  <text x="${c.cx+10}" y="126" font-size="13" font-weight="600" fill="#ff2e7e">${ports[i]}</text>`).join('')+`
+  <path d="M350 ${Y+87} H330" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)" fill="none"/>`;
+const links=boxes.map((b,i)=>{const cx=b.x+W/2;const lab=['appelle l\'assistant et les données','le portail appelle l\'API','sert ses données aux services'][i];
+  return `<line x1="${cx}" y1="${Y+H}" x2="${cx}" y2="500" stroke="currentColor" stroke-width="1.5" ${b.later?'stroke-dasharray="5 4"':''}/>
+  <text x="${cx}" y="568" font-size="13" text-anchor="middle" fill="var(--muted)">${lab}</text>`}).join('');
+document.getElementById('links').innerHTML=links;
+const vps=[
+  ['preprod-api-auth','CX23 · 4 Go','Proxy, API, authentification, base, photos','6,49 €'],
+  ['preprod-data-ia','CX33 · 8 Go','Broker MQTT, bus d\'événements, base séries + vecteurs, ingestion, assistant','9,49 €'],
+  ['preprod-edge','CX23 · 4 Go','Proxy, portail vétérinaire (plus tard)','6,49 €']
+];
+document.getElementById('vps').innerHTML=vps.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('')+'<tr class="tot"><td>Total</td><td></td><td></td><td class="n">22,47 €</td></tr>';
+const flows=[
+  ['App mobile','API métier','Internet, HTTPS'],
+  ['Colliers','Broker MQTT','Internet, MQTT chiffré'],
+  ['Portail vétérinaire','API métier','HTTPS'],
+  ['API métier','Authentification','même machine'],
+  ['API métier','Assistant IA','réseau privé'],
+  ['API métier','Données de santé','réseau privé'],
+  ['Broker MQTT','Ingestion, bus d\'événements, base','même machine']
+];
+document.getElementById('flows').innerHTML=flows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

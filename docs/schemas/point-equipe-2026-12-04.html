@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point DevOps Pawrise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a team status brief, read aloud tomorrow then shared
+   IDEA a route to the 18 December review, with stations for each task
+   PICTURE the route: 8 stations from today to the review, the minimum four marked
+   COLOUR ice ground, deep ink, hot pink for the minimum and for what blocks
+   TYPE Space Grotesk titles + Inter text
+   LAYOUT title and route on the first screen, then status, decisions, tasks, needs, after; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f2f8);--panel:light-dark(#ffffff,#0b3343);--line:light-dark(#9cc7d6,#2c5b6c);--band:light-dark(#c3e4ef,#0e3c4e);--muted:light-dark(#3d6270,#9fc2cf);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:600;text-wrap:balance;max-width:24ch}
+h2{font-size:24px;font-weight:600;margin-bottom:14px}
+h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.meta{color:var(--muted);margin:12px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.links a{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;font-size:14px;font-weight:600}
+.links a:hover,.links a:focus-visible{border-color:var(--ink)}
+.route{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:5%;right:5%;top:17px;border-top:3px solid var(--ink)}
+.route li{position:relative;text-align:center;padding:0 4px;font-size:13px;line-height:1.3;hyphens:auto;overflow-wrap:anywhere}
+.dot{width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:var(--panel);border:2px solid var(--ink);font:600 14px/1 "Space Grotesk",sans-serif;position:relative}
+.route .min .dot{background:var(--hot);border-color:var(--hot);color:#fff}
+.route .end .dot{background:var(--ink);color:var(--bg)}
+.route .end b{display:block}
+.legend{font-size:13px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--hot);vertical-align:-1px;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+ul{margin:0;padding-left:20px}
+li{margin:5px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--hot);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.need{counter-reset:n;list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.need li{counter-increment:n;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 52px;position:relative;margin:0}
+.need li::before{content:counter(n);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 13px/1 "Space Grotesk",sans-serif}
+.need b{display:block}
+.who{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.cols,.grid2,.need{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1060px){.route{grid-template-columns:minmax(0,1fr);gap:10px}.route::before{left:17px;right:auto;top:18px;bottom:18px;border-top:0;border-left:3px solid var(--ink)}.route li{display:flex;align-items:center;gap:12px;text-align:left}.dot{margin:0;flex:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>DevOps Pawrise : une première API en ligne d'ici le 18 décembre</h1>
+  <p class="meta">Point d'équipe du 4 décembre 2026 · Elarif · prochain jalon : point du 18 décembre</p>
+  <div class="links">
+    <a href="https://claude.ai/artifact/YJJvC3hTJU1Y4CcXaXtqnw">Schéma de la pré-prod</a>
+    <a href="https://claude.ai/artifact/YAwzYqnstrEGVGFLjgeypt">Schéma du cluster AWS</a>
+  </div>
+  <ol class="route" id="route"></ol>
+  <p class="legend"><i></i>Le minimum pour avoir quelque chose qui tourne au 18.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Où j'en suis</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Fait</h3>
+      <ul>
+        <li>CI partagée : Python, Node, Rust, Docker, scan de secrets.</li>
+        <li>Alertes Discord en cas d'échec de CI et de retour au vert.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>En cours</h3>
+      <ul>
+        <li>Architecture d'hébergement : pré-prod et cluster, coûts chiffrés.</li>
+        <li>Compte AWS créé, 100 $ de crédits.</li>
+        <li>Terraform : premier jet à réécrire selon les décisions.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Reste à faire côté CI</h3>
+      <ul>
+        <li>Brancher la CI Docker : aucune image n'est publiée.</li>
+        <li>Mettre la CI sur les repos qui n'en ont pas encore, dès qu'ils ont du code.</li>
+        <li><code>api-core</code>, créé en privé, n'a ni scan de secrets ni alertes.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div>
+    <h2>Ce qui est décidé</h2>
+    <ul>
+      <li><b>Pré-prod sur VPS</b>, en docker compose : là où les équipes testent en continu.</li>
+      <li><b>Cluster AWS = la « prod »</b> : allumé pour les keynotes, les démos et les sessions où on teste toute la chaîne. Éteint le reste du temps.</li>
+      <li>Coût du cluster : ~80 $ sur 6 mois, couverts par les crédits.</li>
+      <li>Site vitrine : déjà déployé sur Vercel, rien à changer.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>À trancher ensemble</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Option de pré-prod</th><th>Machines</th><th>HT / mois</th></tr></thead>
+      <tbody id="opts"></tbody>
+    </table></div>
+    <p class="note">Prix OVH (France, sans engagement, sauvegarde quotidienne incluse) et Hetzner (Allemagne) relevés le 3 décembre. Avec 12 mois d'engagement chez OVH : environ −15 %.</p>
+    <ul style="margin-top:12px">
+      <li><b>Qui paie</b> la pré-prod.</li>
+      <li><b>Qui a accès</b> au compte AWS : les 3 cofondateurs, avec MFA et alerte de budget.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Mes tâches d'ici le 18</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>#</th><th>Tâche</th><th>Résultat attendu</th><th></th></tr></thead>
+    <tbody id="tasks"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Ce dont j'ai besoin de vous</h2>
+  <ol class="need" id="needs"></ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Après le 18</h2>
+  <div class="cols">
+    <div class="card"><h3>Cluster AWS</h3><p style="margin:0">Prêt pour la première keynote : Terraform, Ansible repris de KUBE, déploiement GitOps.</p></div>
+    <div class="card"><h3>Pré-prod complète</h3><p style="margin:0">Les autres services au fil de l'eau : données, IA, portail, broker MQTT sécurisé pour les colliers.</p></div>
+    <div class="card"><h3>Exploitation</h3><p style="margin:0">Secrets gérés proprement, sauvegardes testées, surveillance et alertes.</p></div>
+  </div>
+  <p class="note">À prévoir : mon follow-up KUBE du 12 janvier me prendra du temps début janvier.</p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tasks=[
+  ['Mettre api-core aux normes','Scan de secrets et alertes, protection de main si on le passe en public',1],
+  ['Brancher la CI Docker sur api-core','Première image publiée',1],
+  ['Monter la pré-prod','VPS commandée, Docker installé, machine sécurisée',1],
+  ['Mettre l\'API en ligne en pré-prod','api-core, auth et leur base, en HTTPS',1],
+  ['Déploiement automatique','Un merge sur main met à jour la pré-prod',0],
+  ['Réécrire le Terraform, CI de l\'infra','Code à jour, vérifié à chaque PR',0],
+  ['Préparer le compte AWS','Accès des 3 cofondateurs, alerte de budget',0],
+  ['Docs du rendu','2 ADR, README de cold-start, Delta Log, KPI',0]
+];
+const short=['api-core aux normes','Image Docker','Pré-prod montée','API en ligne','Déploiement auto','Terraform + CI infra','Compte AWS','Docs du rendu'];
+document.getElementById('route').innerHTML='<li class="end"><span class="dot"></span><b>Aujourd\'hui</b>4 déc.</li>'+
+  short.map((s,i)=>`<li class="${tasks[i][2]?'min':''}"><span class="dot">${i+1}</span>${esc(s)}</li>`).join('')+
+  '<li class="end"><span class="dot"></span><b>Point</b>18 déc.</li>';
+document.getElementById('tasks').innerHTML=tasks.map((t,i)=>`<tr><td data-l="#">${i+1}</td><td data-l="Tâche"><b>${esc(t[0])}</b></td><td data-l="Résultat">${esc(t[1])}</td><td>${t[2]?'<span class="tag">minimum</span>':''}</td></tr>`).join('');
+const opts=[
+  ['OVH, 1 machine costaude','1 × VPS-3 (12 Go)','12,24 €'],
+  ['OVH, découpage','VPS-1 + VPS-2, puis un VPS-1 pour le portail','12,98 € → 17,47 €'],
+  ['Hetzner, découpage','3 machines (4, 8 et 4 Go)','22,47 €']
+];
+document.getElementById('opts').innerHTML=opts.map(o=>`<tr><td data-l="Option"><b>${esc(o[0])}</b></td><td data-l="Machines">${esc(o[1])}</td><td class="n" data-l="HT / mois">${esc(o[2])}</td></tr>`).join('');
+const needs=[
+  ['Trancher','nombre de VPS, OVH ou Hetzner, qui paie','Toute l\'équipe'],
+  ['Accès au DNS de pawrise-care.com','pour les adresses de la pré-prod','Qui gère le domaine'],
+  ['Votre accord pour ajouter build et déploiement dans vos repos','par PR que vous relisez','Chaque équipe'],
+  ['api-core : pourquoi privé ?','on peut le passer en public comme les autres ?','Équipe API'],
+  ['Un Dockerfile pour l\'app Python de data','et confirmer quels services appellent les données','Équipe data'],
+  ['Une version déployable de l\'auth','l\'API en dépend déjà','Équipe auth'],
+  ['Me prévenir quand un repo a du code','pour que j\'y branche la CI','Tout le monde'],
+  ['Un volontaire pour tester le cold-start','avant le 18, sur une machine propre','Un volontaire']
+];
+document.getElementById('needs').innerHTML=needs.map(n=>`<li><b>${esc(n[0])}</b>${esc(n[1])}<div class="who">${esc(n[2])}</div></li>`).join('');
+}
+</script>
+</body>
+</html>

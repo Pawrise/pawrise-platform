@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cluster AWS Pawrise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical map shown to the co-founders, same family as the pre-prod map
+   IDEA an ops wall map: account, network, machines, what survives a destroy
+   PICTURE one SVG of the AWS account with its VPC, 3+1 EC2 and the permanent layer below
+   COLOUR ice ground, deep ink, hot pink for Internet doors, amber dash for what is kept
+   TYPE Space Grotesk titles + Inter text
+   LAYOUT finding and figures on top, full-width map, then tables in two columns, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f2f8);--panel:light-dark(#ffffff,#0b3343);--line:light-dark(#9cc7d6,#2c5b6c);--band:light-dark(#c3e4ef,#0e3c4e);--muted:light-dark(#3d6270,#9fc2cf);--keep:light-dark(#b8660b,#f5b452);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:600;text-wrap:balance;max-width:22ch}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+.lede{max-width:64ch;color:var(--muted);margin:14px 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig-n{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fig-n b{display:block;font:600 clamp(22px,3vw,30px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fig-n span{font-size:13px;color:var(--muted)}
+.map{margin:28px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.scroll{overflow-x:auto}
+.map svg{display:block;width:100%;min-width:780px;height:auto;color:var(--ink)}
+svg text{font-family:Inter,sans-serif}
+figcaption{font-size:14px;color:var(--muted);padding:10px 6px 2px}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:16px;white-space:nowrap}
+.sw{width:22px;height:0;border-top:3px solid var(--hot);display:inline-block}
+.sw.d{border-top:2px dashed var(--ink)}
+.sw.k{border-top:2px dashed var(--keep)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:600;border-bottom:0}
+ul{margin:0;padding-left:20px}
+li{margin:5px 0}
+.hot{color:var(--hot);font-weight:600}
+.todo{background:var(--band);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.todo ul{columns:2 340px;column-gap:40px}
+.todo li{break-inside:avoid}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:860px){.head,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted)}.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Cluster AWS Pawrise : allumé pour les keynotes, ~80 $ sur 6 mois</h1>
+      <p class="lede">Trois machines dans une zone de Paris, montées par Terraform et Ansible, administrées sans aucun port ouvert. Une couche permanente garde l'IP et les données entre deux reconstructions.</p>
+    </div>
+    <div class="figs">
+      <div class="fig-n"><b>0,35 $/h</b><span>allumé, 0,47 $ avec le 4ᵉ</span></div>
+      <div class="fig-n"><b>~7,40 $</b><span>par mois, même éteint</span></div>
+      <div class="fig-n"><b>~80 $</b><span>sur 6 mois, pour 100 $</span></div>
+    </div>
+  </div>
+
+  <figure class="map">
+    <div class="scroll">
+      <svg viewBox="0 0 1000 740" role="img" aria-label="Compte AWS à Paris : un VPC avec un control plane et deux workers, un quatrième worker à la demande, l'IP fixe sur le control plane, deux disques de données et un bucket conservés entre deux destroy. Les utilisateurs et les colliers entrent par l'IP fixe, les cofondateurs administrent par SSM.">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+        </defs>
+        <g id="top"></g>
+        <rect x="20" y="100" width="960" height="625" rx="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <text x="40" y="708" font-size="15" font-weight="600" fill="currentColor">Compte AWS Pawrise · Paris (eu-west-3) · une seule zone</text>
+        <rect x="40" y="150" width="920" height="380" rx="12" fill="var(--band)" stroke="var(--line)"/>
+        <text x="240" y="176" font-size="13" fill="var(--muted)">VPC · sous-réseau public · security group : seuls 443 et 8883 entrent, et seulement vers l'IP fixe</text>
+        <g id="ec2"></g>
+        <text x="40" y="672" font-size="13" font-weight="600" fill="var(--keep)">Couche permanente : survit au destroy</text>
+        <g id="keep"></g>
+        <g id="flow"></g>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="key"><span class="sw"></span>entrée depuis Internet</span>
+      <span class="key"><span class="sw d"></span>sortant ou à la demande</span>
+      <span class="key"><span class="sw k"></span>conservé entre deux reconstructions</span>
+      Services décrits de façon générique, comme pour la pré-prod.
+    </figcaption>
+  </figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid">
+  <div>
+    <h2>Les machines</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Machine</th><th>Rôle</th><th>Allumée</th></tr></thead>
+      <tbody id="ec2t"></tbody>
+    </table></div>
+    <p class="note">Toutes en m7i-flex.large (2 vCPU, 8 Go, x86), le seul type à 8 Go de la liste Free plan. Taille estimée, pas encore mesurée : à valider à la première session. Quota à demander : 8 vCPU.</p>
+  </div>
+  <div>
+    <h2>Ce qui coûte</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Poste</th><th>Hypothèse</th><th>6 mois</th></tr></thead>
+      <tbody id="cost"></tbody>
+    </table></div>
+    <p class="note">Prix EC2 et disques de la grille AWS du 30 novembre, IP au tarif publié, hors TVA et trafic. Heures estimées : à ajuster.</p>
+  </div>
+  <div>
+    <h2>Ce qui reste et ce qui disparaît</h2>
+    <ul>
+      <li><b>Permanent</b> : IP fixe, 2 disques de données de 20 Go, bucket S3 de l'état Terraform et des transferts Ansible.</li>
+      <li><b>Éphémère</b> : réseau, security group, rôles IAM des machines, les EC2 et leurs disques système.</li>
+      <li>Une reconstruction reprend la même IP, donc les mêmes URL sslip.io, et les mêmes données.</li>
+      <li>Un disque ne s'attache qu'à une machine de sa zone : tout reste dans la zone a.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Les garde-fous</h2>
+    <ul>
+      <li>Alertes de budget envoyées aux 3 cofondateurs.</li>
+      <li>Arrêt automatique des machines chaque soir.</li>
+      <li>Un utilisateur IAM avec MFA par cofondateur ; la racine reste à Elarif.</li>
+      <li>Une policy qui refuse tout autre type de machine et toute autre région.</li>
+      <li>Un tag de propriétaire obligatoire sur chaque ressource.</li>
+      <li>Pas de NAT, de Kubernetes managé, de base managée ni de load balancer.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="todo">
+    <h2>Ce qui n'est pas encore décidé</h2>
+    <ul>
+      <li><b>Images publiées</b> : la CI Docker partagée construit déjà en x86 et ARM, mais aucun repo ne l'utilise encore.</li>
+      <li><b>Secrets</b> : SOPS + age (roadmap) ou Sealed Secrets (KUBE).</li>
+      <li><b>Bases liées à un worker</b> : si worker-1 tombe, la base relationnelle s'arrête jusqu'à son retour.</li>
+      <li><b>Sauvegarde des disques</b> : snapshots (payants) ou pas, avant les keynotes.</li>
+      <li><b>Quel repo Argo CD suit</b> : par exemple un dossier dédié dans pawrise-platform.</li>
+      <li><b>Certificats</b> : Let's Encrypt limite le nombre de certificats par semaine, à surveiller si on reconstruit souvent.</li>
+      <li><b>Monitoring</b> : quoi garder, combien de jours, sur quel disque.</li>
+      <li><b>Fin du Free plan</b> vers juin 2027 : paid plan, crédits Activate ou retour sur Hetzner.</li>
+      <li><b>À vérifier sur le compte</b> : liste des types autorisés, quota vCPU, règles IAM.</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const top=[
+  {cx:150,t:'Utilisateurs'},
+  {cx:390,t:'Colliers'},
+  {cx:630,t:'3 cofondateurs'},
+  {cx:860,t:'GitHub (code, images)'}
+];
+document.getElementById('top').innerHTML=top.map(c=>`
+  <rect x="${c.cx-95}" y="24" width="190" height="40" rx="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <text x="${c.cx}" y="49" font-size="14" font-weight="600" text-anchor="middle" fill="currentColor">${esc(c.t)}</text>`).join('');
+const W=210,Y=200,H=300;
+const ec2=[
+  {x:60,n:'cp-1',s:'control plane',svc:['Plan de contrôle Kubernetes','Entrée HTTPS + MQTT','Déploiement GitOps']},
+  {x:284,n:'worker-1',s:'worker',svc:['API métier','Authentification','Base relationnelle','Monitoring léger']},
+  {x:508,n:'worker-2',s:'worker',svc:['Broker MQTT','Bus d\'événements','Base séries + vecteurs','Ingestion','Assistant IA']},
+  {x:732,n:'worker-3',s:'à la demande',later:true,svc:['Jours de keynote','Marge de RAM et de CPU']}
+];
+document.getElementById('ec2').innerHTML=ec2.map(b=>`
+  <rect x="${b.x}" y="${Y}" width="${W}" height="${H}" rx="10" fill="var(--panel)" stroke="currentColor" stroke-width="1.5" ${b.later?'stroke-dasharray="6 5"':''}/>
+  <text x="${b.x+16}" y="${Y+28}" font-size="16" font-weight="600" fill="currentColor">${esc(b.n)}</text>
+  <text x="${b.x+16}" y="${Y+47}" font-size="13" fill="var(--muted)">8 Go · ${esc(b.s)}</text>
+  ${b.svc.map((s,i)=>`<rect x="${b.x+14}" y="${Y+62+i*44}" width="${W-28}" height="34" rx="6" fill="var(--band)"/>
+  <text x="${b.x+26}" y="${Y+84+i*44}" font-size="13" fill="currentColor">${esc(s)}</text>`).join('')}`).join('');
+const KY=575,KH=70;
+const keep=[
+  {x:60,t:'IP fixe',s:'attachée à cp-1',to:165},
+  {x:284,t:'Disque de données 1',s:'20 Go · base relationnelle',to:389},
+  {x:508,t:'Disque de données 2',s:'20 Go · séries + vecteurs',to:613},
+  {x:732,t:'Bucket S3',s:'état Terraform, transferts',to:null}
+];
+document.getElementById('keep').innerHTML=keep.map(k=>`
+  <rect x="${k.x}" y="${KY}" width="${W}" height="${KH}" rx="10" fill="none" stroke="var(--keep)" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="${k.x+16}" y="${KY+30}" font-size="14" font-weight="600" fill="currentColor">${esc(k.t)}</text>
+  <text x="${k.x+16}" y="${KY+50}" font-size="13" fill="var(--muted)">${esc(k.s)}</text>
+  ${k.to?`<line x1="${k.to}" y1="${KY}" x2="${k.to}" y2="${Y+H}" stroke="var(--keep)" stroke-width="2" stroke-dasharray="7 5"/>`:''}`).join('');
+document.getElementById('flow').innerHTML=`
+  <line x1="150" y1="64" x2="150" y2="${Y-2}" stroke="#ff2e7e" stroke-width="3" marker-end="url(#a)"/>
+  <text x="160" y="96" font-size="13" font-weight="600" fill="#ff2e7e">HTTPS 443</text>
+  <path d="M390 64 V84 Q390 92 382 94 L196 136 Q186 139 186 148 V${Y-2}" stroke="#ff2e7e" stroke-width="3" fill="none" marker-end="url(#a)"/>
+  <text x="400" y="96" font-size="13" font-weight="600" fill="#ff2e7e">MQTT TLS 8883</text>
+  <line x1="630" y1="64" x2="630" y2="148" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="640" y="96" font-size="13" fill="currentColor">SSM, aucun port ouvert</text>
+  <line x1="860" y1="148" x2="860" y2="66" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="870" y="90" font-size="13" fill="currentColor">tire images</text>
+  <text x="870" y="106" font-size="13" fill="currentColor">et Git</text>`;
+const rows=[
+  ['cp-1','Plan de contrôle, entrée HTTPS et MQTT, déploiement GitOps','Keynotes et sessions'],
+  ['worker-1','API, authentification, base relationnelle, monitoring','Keynotes et sessions'],
+  ['worker-2','Broker MQTT, bus d\'événements, base séries + vecteurs, ingestion, assistant','Keynotes et sessions'],
+  ['worker-3','Marge de capacité','Jours de keynote seulement']
+];
+document.getElementById('ec2t').innerHTML=rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+const cost=[
+  ['Keynotes','4 × 8 h','~11 $'],
+  ['Sessions complètes','2 par mois × 6 h','~25 $'],
+  ['IP fixe + 2 disques de données','~7,40 $ par mois','~44 $']
+];
+document.getElementById('cost').innerHTML=cost.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}</td></tr>`).join('')+'<tr class="tot"><td>Total</td><td>~104 h allumé</td><td class="n">~80 $</td></tr>';
+}
+</script>
+</body>
+</html>

@@ -30,13 +30,15 @@ Plan d'implémentation **incrémental** de l'infrastructure et de l'outillage Pa
 - ⬜ Dockerfile de l'**app** `pawrise-data` (a déjà celui de la BDD) — **en pause**
 - ⬜ Brancher `docker-ci` → premières images sur GHCR
 
-## Phase 3 — Hébergement & IaC Hetzner — *amorcée*
-- ✅ **Début de l'IaC OpenTofu/Terraform** (`infra/hetzner/`) : control plane CAX21 + 2 workers CAX31 (ARM/EU), réseau privé, firewall (SSH/6443/80/443), clé SSH, output `ansible_inventory`. Validé en syntaxe — `apply` quand le compte Hetzner est prêt.
-- ⬜ `tofu apply` (provisionner le cluster) quand compte/token Hetzner prêts
-- ⬜ Décision : porter le socle **KUBE** (k8s direct) plutôt qu'un VPS léger — voir synergie projet KUBE
+## Phase 3 — Hébergement & IaC — *en cours*
+- ✅ Arborescence `infra/` · `ansible/` · `deploy/` · `scripts/` posée
+- ✅ Ancien Terraform `infra/hetzner/` (cluster k8s sur VPS, SSH et 6443 ouverts au monde) **supprimé** : la pré-prod passe en Docker Compose, le Kubernetes part sur la démo AWS
+- ⬜ Remote state S3 (`infra/bootstrap/`)
+- ⬜ Pré-prod sur VPS (`infra/preprod/` + `deploy/preprod/`) — hébergeur à confirmer
+- ⬜ Démo AWS en deux couches persistante / éphémère (`infra/aws-demo/`)
 
-## Phase 4 — Kubernetes & GitOps *(quand la complexité le justifie vraiment)*
-- ⬜ Cluster **kubeadm** sur Hetzner, bootstrap via **Ansible**
+## Phase 4 — Kubernetes & GitOps *(démo AWS)*
+- ⬜ Cluster **kubeadm** sur AWS, bootstrap via **Ansible** (repris du projet KUBE)
 - ⬜ **Helm** charts (backend, assistant, data, vet-portal)
 - ⬜ **Argo CD** (GitOps). Environnements dev/staging/prod = **config + tags d'images**, jamais des branches git.
 
