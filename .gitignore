@@ -1,0 +1,13 @@
+# OpenTofu / Terraform : jamais de state ni de variables réelles dans git
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+*.tfplan
+
+# Secrets de déploiement : seuls les .env.example sont commités
+.env
+*.env
+!*.env.example

@@ -30,13 +30,15 @@ Plan d'implémentation **incrémental** de l'infrastructure et de l'outillage Pa
 - ⬜ Dockerfile de l'**app** `pawrise-data` (a déjà celui de la BDD) — **en pause**
 - ⬜ Brancher `docker-ci` → premières images sur GHCR
 
-## Phase 3 — Hébergement & IaC Hetzner — *amorcée*
-- ✅ **Début de l'IaC OpenTofu/Terraform** (`infra/hetzner/`) : control plane CAX21 + 2 workers CAX31 (ARM/EU), réseau privé, firewall (SSH/6443/80/443), clé SSH, output `ansible_inventory`. Validé en syntaxe — `apply` quand le compte Hetzner est prêt.
-- ⬜ `tofu apply` (provisionner le cluster) quand compte/token Hetzner prêts
-- ⬜ Décision : porter le socle **KUBE** (k8s direct) plutôt qu'un VPS léger — voir synergie projet KUBE
+## Phase 3 — Hébergement & IaC — *en cours*
+- ✅ Arborescence `infra/` · `ansible/` · `deploy/` · `scripts/` posée
+- ✅ Ancien Terraform `infra/hetzner/` (cluster k8s sur VPS, SSH et 6443 ouverts au monde) **supprimé** : la pré-prod passe en k3s, la démo AWS en kubeadm
+- ⬜ Remote state S3 (`infra/bootstrap/`)
+- ⬜ Pré-prod **k3s** sur VPS (`infra/preprod/` + `deploy/envs/preprod/`) — hébergeur à confirmer
+- ⬜ Démo AWS en deux couches persistante / éphémère (`infra/aws-demo/`)
 
-## Phase 4 — Kubernetes & GitOps *(quand la complexité le justifie vraiment)*
-- ⬜ Cluster **kubeadm** sur Hetzner, bootstrap via **Ansible**
+## Phase 4 — Kubernetes & GitOps *(démo AWS)*
+- ⬜ Cluster **kubeadm** sur AWS, bootstrap via **Ansible** (repris du projet KUBE)
 - ⬜ **Helm** charts (backend, assistant, data, vet-portal)
 - ⬜ **Argo CD** (GitOps). Environnements dev/staging/prod = **config + tags d'images**, jamais des branches git.
 
@@ -74,7 +76,7 @@ Plan d'implémentation **incrémental** de l'infrastructure et de l'outillage Pa
 - **`python-ci` agnostique** : auto-détecte uv/poetry/pip → aucune contrainte de gestionnaire imposée aux équipes.
 - **Tous les repos rendus publics** : la protection IP était théorique pour un projet école (pas de concurrent/plagiat réel) → passer public débloque **gratuitement** rulesets + org secrets + minutes Actions illimitées (au lieu de payer GitHub Team). secret-scan vérifié vert partout avant la bascule.
 - **Déploiement** : *build once, promote the same image* — la même image immuable traverse dev → staging → prod. La prod n'est **jamais** déployée automatiquement depuis `main` : promotion délibérée (tag de release `vX.Y.Z` ou PR de bump), c'est le garde-fou.
-- **Kubernetes** : cible de l'archi, mais pas prioritaire. Étape intermédiaire VPS + docker-compose d'abord.
+- **Kubernetes** : cible de l'archi, mais pas prioritaire. Décision du 4/12 : pré-prod en k3s (Argo CD et monitoring démontrables en continu), démo AWS en kubeadm.
 
 ---
 
