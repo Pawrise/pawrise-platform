@@ -9,14 +9,14 @@ du repo à une plateforme qui tourne.
 |---|---|---|
 | `infra/` | **Créer** les machines (VPS, réseau, disques, IP) | OpenTofu |
 | `ansible/` | **Configurer** les machines (sécurité, Docker, Kubernetes) | Ansible |
-| `deploy/` | Décrire **ce qui tourne** dessus (compose, Kubernetes) | Docker Compose, Argo CD |
+| `deploy/` | Décrire **ce qui tourne** dessus | Kubernetes, Argo CD |
 | `scripts/` | Enchaîner les étapes en une commande | Bash |
 | `docs/` | Décisions (ADR), Delta Log, roadmap, schémas | |
 
 ## Environnements
 
-- **Pré-prod** : quelques VPS en Docker Compose, allumés en continu.
-- **Démo AWS** : cluster Kubernetes (kubeadm), allumé seulement pour les keynotes,
+- **Pré-prod** : cluster **k3s** (Kubernetes léger) sur VPS, allumé en continu.
+- **Démo AWS** : cluster Kubernetes multi-nœuds (kubeadm), allumé seulement pour les keynotes,
   les démos et les tests de toute la chaîne.
 
 ## Démarrage

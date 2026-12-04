@@ -1,13 +1,10 @@
 # infra/preprod/
 
-VPS de pré-prod (hébergeur à confirmer) : machines, pare-feu, IP.
+Machines de la pré-prod (hébergeur à confirmer), sur lesquelles tourne un cluster
+**k3s** : un Kubernetes léger, installé par Ansible.
 
-Découpage prévu, 3 VPS au maximum :
-
-| VPS | Services |
-|---|---|
-| `api-auth` | api-core, auth, base de données |
-| `data-ia` | broker MQTT, Kafka, TimescaleDB + pgvector, ingestion, assistant |
-| `edge` | portail vétérinaire (plus tard) |
+- Un VPS principal (12 à 16 Go) : serveur k3s, Argo CD, monitoring et applications.
+- D'autres machines peuvent rejoindre le cluster comme nœuds supplémentaires,
+  à travers le réseau privé.
 
 _À faire._

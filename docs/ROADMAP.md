@@ -32,9 +32,9 @@ Plan d'implémentation **incrémental** de l'infrastructure et de l'outillage Pa
 
 ## Phase 3 — Hébergement & IaC — *en cours*
 - ✅ Arborescence `infra/` · `ansible/` · `deploy/` · `scripts/` posée
-- ✅ Ancien Terraform `infra/hetzner/` (cluster k8s sur VPS, SSH et 6443 ouverts au monde) **supprimé** : la pré-prod passe en Docker Compose, le Kubernetes part sur la démo AWS
+- ✅ Ancien Terraform `infra/hetzner/` (cluster k8s sur VPS, SSH et 6443 ouverts au monde) **supprimé** : la pré-prod passe en k3s, la démo AWS en kubeadm
 - ⬜ Remote state S3 (`infra/bootstrap/`)
-- ⬜ Pré-prod sur VPS (`infra/preprod/` + `deploy/preprod/`) — hébergeur à confirmer
+- ⬜ Pré-prod **k3s** sur VPS (`infra/preprod/` + `deploy/envs/preprod/`) — hébergeur à confirmer
 - ⬜ Démo AWS en deux couches persistante / éphémère (`infra/aws-demo/`)
 
 ## Phase 4 — Kubernetes & GitOps *(démo AWS)*
@@ -76,7 +76,7 @@ Plan d'implémentation **incrémental** de l'infrastructure et de l'outillage Pa
 - **`python-ci` agnostique** : auto-détecte uv/poetry/pip → aucune contrainte de gestionnaire imposée aux équipes.
 - **Tous les repos rendus publics** : la protection IP était théorique pour un projet école (pas de concurrent/plagiat réel) → passer public débloque **gratuitement** rulesets + org secrets + minutes Actions illimitées (au lieu de payer GitHub Team). secret-scan vérifié vert partout avant la bascule.
 - **Déploiement** : *build once, promote the same image* — la même image immuable traverse dev → staging → prod. La prod n'est **jamais** déployée automatiquement depuis `main` : promotion délibérée (tag de release `vX.Y.Z` ou PR de bump), c'est le garde-fou.
-- **Kubernetes** : cible de l'archi, mais pas prioritaire. Étape intermédiaire VPS + docker-compose d'abord.
+- **Kubernetes** : cible de l'archi, mais pas prioritaire. Décision du 4/12 : pré-prod en k3s (Argo CD et monitoring démontrables en continu), démo AWS en kubeadm.
 
 ---
 
